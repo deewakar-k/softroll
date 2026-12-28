@@ -13,3 +13,4 @@ next-env.d.ts
 .local/
 /apps/web/playground/instrumentation-client.*
 /apps/web/playground/app/compare/
+.vercel

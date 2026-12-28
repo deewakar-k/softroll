@@ -1,3 +1,4 @@
+import { DatabuddyProvider } from "@databuddy/sdk/react";
 import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
@@ -55,6 +56,12 @@ export default function Layout({ children }: { children: ReactNode }) {
             </p>
           </footer>
         </div>
+        {process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID && (
+          <DatabuddyProvider
+            clientId={process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID}
+            autocapture={{ webVitals: true, errors: true, outgoingLinks: true }}
+          />
+        )}
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@databuddy/sdk";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { TextMorph } from "torph/react";
 
@@ -32,6 +33,7 @@ export function CodeBlock({
     try {
       await navigator.clipboard.writeText(code.current.textContent);
       setLabel("Copied");
+      track(command ? "install_command_copied" : "code_example_copied");
     } catch {
       const selection = window.getSelection();
       if (selection) {

@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@databuddy/sdk": "^3.12.28",
     "@radix-ui/react-slider": "^1.7.3",
     "@radix-ui/react-switch": "^1.4.8",
     "motion": "^15.0.3",

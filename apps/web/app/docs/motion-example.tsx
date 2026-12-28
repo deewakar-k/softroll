@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@databuddy/sdk";
 import { useState } from "react";
 import { defaults, SoftRoll } from "softroll";
 import { CodeBlock } from "../code-block";
@@ -31,7 +32,10 @@ export function MotionExample() {
           <button
             type="button"
             className="h-11 cursor-pointer font-medium tabular-nums underline decoration-black/20 underline-offset-3 transition-colors hover:decoration-current active:text-muted"
-            onClick={() => setValue(next)}
+            onClick={() => {
+              setValue(next);
+              track("motion_demo_played", { staggered });
+            }}
           >
             Roll to {next}
           </button>
