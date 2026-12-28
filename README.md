@@ -15,7 +15,7 @@ Open http://localhost:3000. Run `pnpm build` to build the library and site.
 ## React
 
 ```tsx
-import { SoftRoll } from "softroll/react";
+import { SoftRoll } from "@dazai/softroll";
 
 export function Volume({ level }: { level: number }) {
   return (
@@ -32,7 +32,19 @@ renders a span, forwards its ref and accepts standard span attributes.
 Use `locale` (default `en-US`) and `format` for number formatting, and
 `motion={{ stagger: 0 }}` to roll changed digits together.
 
-The vanilla entry point `softroll` works without React.
+Both APIs accept numbers, bigints, and plain decimal strings. For values beyond
+JavaScript’s safe integer range, pass a string like `"9007199254740993.02"`
+or a bigint. Leave grouping separators and currency symbols to the formatter.
+
+The vanilla entry point `@dazai/softroll/core` works without React.
+
+## Tests
+
+```sh
+pnpm --filter @dazai/softroll test
+pnpm --filter @dazai/softroll exec playwright install --only-shell chromium webkit firefox
+pnpm --filter @dazai/softroll test:browser
+```
 
 ## License
 

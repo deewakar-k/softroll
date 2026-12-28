@@ -1,5 +1,5 @@
 {
-  "name": "softroll",
+  "name": "@dazai/softroll",
   "version": "0.0.0",
   "license": "MIT",
   "type": "module",
@@ -9,14 +9,16 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "test": "tsdown && node --test test/*.test.mjs"
+    "test": "tsdown && node --test test/*.test.mjs",
+    "test:browser": "tsdown && node --test test/browser.mjs"
   },
   "exports": {
-    ".": "./dist/index.mjs",
-    "./react": "./dist/react.mjs"
+    ".": "./dist/react.mjs",
+    "./core": "./dist/index.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
+    "playwright": "1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsdown": "^0.23.13",

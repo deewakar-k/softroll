@@ -1,8 +1,10 @@
+import Demo from "./demo";
+
 export default function Home() {
   return (
-    <main>
-      <h1>Softroll</h1>
-      <p>Animated numbers for the web.</p>
+    <main className="home">
+      <h1>Animated numbers for the web.</h1>
+      <Demo />
     </main>
   );
 }

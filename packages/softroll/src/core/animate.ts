@@ -1,4 +1,4 @@
-import { split } from "./format";
+import { increasing, split, type SoftRollValue } from "./format";
 import { defaults, type MotionOptions } from "./options";
 import { cancelPending, scheduleRoll, type PendingRoll } from "./stagger";
 import { positionSpring } from "./spring";
@@ -102,7 +102,7 @@ function play(
 
 export function createSoftRoll(
   host: HTMLElement,
-  initial: number,
+  initial: SoftRollValue,
   formatter = new Intl.NumberFormat(),
 ) {
   const accessible = span(
@@ -117,13 +117,16 @@ export function createSoftRoll(
   let previous = initial;
   let places = 0;
   let wasReduced = false;
+  let lastChange = -Infinity;
 
-  function update(value: number, options: MotionOptions = {}) {
+  function update(value: SoftRollValue, options: MotionOptions = {}) {
     const o = { ...defaults, ...options };
     const sign =
-      o.direction === "up" || (o.direction !== "down" && value > previous)
+      o.direction === "up" ||
+      (o.direction !== "down" && increasing(value, previous))
         ? 1
         : -1;
+    const lastValue = previous;
     previous = value;
     const parts = split(value, formatter);
     const text = parts.map((p) => p.text).join("");
@@ -159,6 +162,9 @@ export function createSoftRoll(
     wasReduced = reduced;
     const speed = reduced ? 1 : Math.max(0.01, o.playback);
     const crossing = Math.max(1, o.crossing);
+    const now = performance.now();
+    const scrubbing = (now - lastChange) * speed < crossing * 0.28;
+    lastChange = animate ? now : -Infinity;
     const focus = Math.max(1, o.focusDuration);
     const settle = Math.max(focus, (crossing * 500) / 170);
     const exit = Math.max(1, o.exitDuration);
@@ -167,17 +173,15 @@ export function createSoftRoll(
       row.replaceChildren();
       slots.clear();
     }
-    // Sample the visible centers before cancelling any in-flight spacing.
+    // Sample the visible centers before changing the layout.
     // Integer offsets lose most of the movement at small type sizes.
     function measure() {
       for (const slot of slots.values()) slot.x = centerX(slot.box);
-      for (const slot of slots.values())
-        slot.box.getAnimations().forEach((a) => a.cancel());
     }
     measure();
     accessible.textContent = text;
-    // Grow and shrink from the trailing edge when the entire number rolls.
-    // Preserve place alignment when a suffix stays unchanged (e.g. 9 → 19).
+    // A multi-step percentage sweep grows from the trailing edge. Normal
+    // counters and single-step carries (99 ↔ 100) keep decimal alignment.
     const integers = parts.filter(
       ({ key }) => typeof key === "number" && key >= 0,
     );
@@ -185,6 +189,12 @@ export function createSoftRoll(
     const alignLeft =
       animate &&
       count !== places &&
+      Math.abs(Number(value) - Number(lastValue)) > 1 &&
+      parts.some(
+        ({ key }) =>
+          key === "percentSign" ||
+          (key === "unit" && formatter.resolvedOptions().unit === "percent"),
+      ) &&
       !integers.some(
         ({ key, text }) => slots.get(key)?.current?.el.textContent === text,
       );
@@ -208,6 +218,19 @@ export function createSoftRoll(
     let delay = 0;
     function replace(slot: Slot, key: number | string, next?: string) {
       const { current } = slot;
+      // When a drag continues across a carry, start the disappearing column's
+      // fade before its neighbors close the gap, even if it was staggered.
+      if (scrubbing && next === undefined && !reduced) {
+        cancel(slot);
+        if (current) roll(slot, key, next, 0);
+        else {
+          for (const face of slot.leaving) {
+            if (face.motion && elapsedTime(face) < 0)
+              face.motion.currentTime = Number(face.motion.effect!.getTiming().delay);
+          }
+        }
+        return;
+      }
       if (current?.el.textContent === next) {
         cancel(slot);
         return;
@@ -408,8 +431,24 @@ export function createSoftRoll(
       if (!alignLeft) replace(slot, key);
       slot.box.style.cssText = "position:absolute;top:0;left:0";
     }
+    // Flex items do not participate in the Unicode bidi algorithm. Use the
+    // browser's layout of the accessible string for visual order in RTL text.
+    const rtl = getComputedStyle(host).direction === "rtl";
+    const bidi = rtl || /[\u0590-\u08ff\u200f]/.test(text);
+    const range = bidi ? document.createRange() : null;
+    let offset = 0;
+    const order = range
+      ? parts.map(({ text }) => {
+          range.setStart(accessible.firstChild!, offset);
+          offset += text.length;
+          range.setEnd(accessible.firstChild!, offset);
+          return Math.round(
+            range.getBoundingClientRect().left * (rtl ? -100 : 100),
+          );
+        })
+      : null;
     const changed = new Set<number>();
-    for (const { key, text } of parts) {
+    for (const [index, { key, text }] of parts.entries()) {
       if (
         typeof key === "number" &&
         slots.get(key)?.current?.el.textContent !== text
@@ -425,6 +464,7 @@ export function createSoftRoll(
         slots.set(key, slot);
       }
       slot.box.style.cssText = "position:relative;flex:none";
+      if (order) slot.box.style.order = String(order[index]);
       row.append(slot.box);
       replace(slot, key, text);
     }
@@ -439,6 +479,18 @@ export function createSoftRoll(
       for (const [key, slot] of slots) {
         if (slot.x === undefined) continue;
         const { box } = slot;
+        // A slider can update every frame. Restarting the easing on every
+        // tick leaves the digits crowded together long after a carry.
+        const spacing = box.getAnimations();
+        if (spacing.length) {
+          if (
+            !reduced &&
+            box.style.position !== "absolute" &&
+            Math.abs(slot.x - centerX(box)) * localScale < 0.01
+          )
+            continue;
+          for (const animation of spacing) animation.cancel();
+        }
         const dx = (slot.x - centerX(box)) * localScale;
         if (box.style.position === "absolute")
           box.style.left = parseFloat(box.style.left) + dx + "px";

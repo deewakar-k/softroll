@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev playground --hostname localhost",
+    "dev:site": "next dev --hostname localhost --port 3001",
     "build": "next build",
     "start": "next start"
   },
@@ -10,13 +11,14 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "softroll": "workspace:*"
+    "@dazai/softroll": "workspace:*"
   },
   "devDependencies": {
+    "@number-flow/react": "0.6.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2",
-    "dialkit": "^3.0.2"
+    "dialkit": "^3.0.2",
+    "typescript": "^7.1.2"
   }
 }

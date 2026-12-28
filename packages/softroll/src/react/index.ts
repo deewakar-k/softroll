@@ -11,15 +11,20 @@ import {
   useState,
   type ComponentPropsWithoutRef,
 } from "react";
-import { createSoftRoll, type MotionOptions } from "../index";
+import { split } from "../core/format";
+import {
+  createSoftRoll,
+  type MotionOptions,
+  type SoftRollValue,
+} from "../index";
 
-export { defaults, type MotionOptions } from "../index";
+export { defaults, type MotionOptions, type SoftRollValue } from "../index";
 
 export type SoftRollProps = Omit<
   ComponentPropsWithoutRef<"span">,
   "children" | "dangerouslySetInnerHTML"
 > & {
-  value: number;
+  value: SoftRollValue;
   locale?: string;
   format?: Intl.NumberFormatOptions;
   motion?: MotionOptions;
@@ -50,7 +55,11 @@ export const SoftRoll = forwardRef<HTMLSpanElement, SoftRollProps>(
     );
 
     // Keep React's text child stable once the engine owns the span's contents.
-    const [initialText] = useState(() => formatter.format(value));
+    const [initialText] = useState(() =>
+      split(value, formatter)
+        .map((part) => part.text)
+        .join(""),
+    );
 
     useBeforePaint(() => {
       const instance = createSoftRoll(
