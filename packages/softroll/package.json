@@ -1,20 +1,48 @@
 {
   "name": "softroll",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Animated numbers with interruptible springs for React.",
+  "keywords": [
+    "react",
+    "animation",
+    "number",
+    "counter",
+    "spring",
+    "web-animations"
+  ],
+  "author": "dazai (https://x.com/deewakar01)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deewakar-k/softroll.git",
+    "directory": "packages/softroll"
+  },
+  "homepage": "https://github.com/deewakar-k/softroll#readme",
+  "bugs": {
+    "url": "https://github.com/deewakar-k/softroll/issues"
+  },
   "type": "module",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
+  "types": "./dist/react.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/react.d.mts",
+      "default": "./dist/react.mjs"
+    },
+    "./core": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
     "test": "tsdown && node --test test/*.test.mjs",
-    "test:browser": "tsdown && node --test test/browser.mjs"
-  },
-  "exports": {
-    ".": "./dist/react.mjs",
-    "./core": "./dist/index.mjs"
+    "test:browser": "tsdown && node --test test/browser.mjs",
+    "prepack": "tsdown"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

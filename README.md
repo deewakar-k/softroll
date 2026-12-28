@@ -1,51 +1,27 @@
-# Softroll
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/softroll-dark.png">
+    <img src=".github/assets/softroll-light.png" width="260" alt="Softroll">
+  </picture>
+</p>
 
-Animated numbers for the web. This initial workspace connects the Next.js app
-in `apps/web` to the TypeScript package in `packages/softroll`.
-
-Use Node.js 24.11+ and pnpm 12.31.0.
+## Install
 
 ```sh
-pnpm install
-pnpm dev
+npm i softroll
 ```
 
-Open http://localhost:3000. Run `pnpm build` to build the library and site.
-
-## React
+## React usage
 
 ```tsx
 import { SoftRoll } from "softroll";
 
-export function Volume({ level }: { level: number }) {
-  return (
-    <SoftRoll
-      value={level}
-      format={{ style: "unit", unit: "percent", unitDisplay: "narrow" }}
-    />
-  );
+export function Counter({ count }: { count: number }) {
+  return <SoftRoll value={count} />;
 }
 ```
 
-Pass a new `value` to animate. The example displays `12` as `12%`. The component
-renders a span, forwards its ref and accepts standard span attributes.
-Use `locale` (default `en-US`) and `format` for number formatting, and
-`motion={{ stagger: 0 }}` to roll changed digits together.
+Only the digits that change roll. If a new value arrives mid-roll, the animation
+continues from the current position.
 
-Both APIs accept numbers, bigints, and plain decimal strings. For values beyond
-JavaScript’s safe integer range, pass a string like `"9007199254740993.02"`
-or a bigint. Leave grouping separators and currency symbols to the formatter.
-
-The vanilla entry point `softroll/core` works without React.
-
-## Tests
-
-```sh
-pnpm --filter softroll test
-pnpm --filter softroll exec playwright install --only-shell chromium webkit firefox
-pnpm --filter softroll test:browser
-```
-
-## License
-
-MIT
+[Documentation](packages/softroll/README.md) · [MIT license](LICENSE)
