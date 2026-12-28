@@ -1,0 +1,21 @@
+{
+  "name": "softroll",
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch"
+  },
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./react": "./dist/react.mjs"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.13",
+    "typescript": "^7.1.2"
+  }
+}

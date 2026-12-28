@@ -1,0 +1,13 @@
+{
+  "name": "softroll-workspace",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev": "pnpm --filter softroll build && pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0"
+  }
+}
