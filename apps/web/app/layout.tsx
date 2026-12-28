@@ -14,7 +14,12 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+const deployment = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+
 export const metadata = {
+  metadataBase: new URL(
+    process.env.SITE_URL || (deployment ? `https://${deployment}` : "http://localhost:3001"),
+  ),
   title: {
     default: "Softroll",
     template: "%s · Softroll",
