@@ -8,14 +8,26 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "dev": "tsdown --watch"
+    "dev": "tsdown --watch",
+    "test": "tsdown && node --test test/*.test.mjs"
   },
   "exports": {
     ".": "./dist/index.mjs",
     "./react": "./dist/react.mjs"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.23.13",
     "typescript": "^7.1.2"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   }
 }

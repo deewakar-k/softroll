@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { createSoftRoll } from "softroll";
+import { useEffect, useEffectEvent, useState } from "react";
+import { SoftRoll } from "softroll/react";
 
 import { DialRoot, useDialKit } from "dialkit";
 import "dialkit/styles.css";
@@ -20,10 +14,7 @@ const sequence = [...levels, ...levels.slice(0, -1).reverse()];
 const stepMs = 1000 / 12;
 
 export default function Playground() {
-  const host = useRef<HTMLSpanElement>(null);
-  const roll = useRef<ReturnType<typeof createSoftRoll> | null>(null);
   const [value, setValue] = useState(12);
-  const current = useRef(value);
   const { percent, fontSize, fontWeight, tabular, ...motion } = useDialKit(
     "Softroll",
     {
@@ -47,21 +38,6 @@ export default function Playground() {
   );
   const [running, setRunning] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
-
-  useLayoutEffect(() => {
-    const format = new Intl.NumberFormat(
-      "en-US",
-      percent ? { style: "unit", unit: "percent", unitDisplay: "narrow" } : {},
-    );
-    const instance = createSoftRoll(host.current!, current.current, format);
-    roll.current = instance;
-    return instance.destroy;
-  }, [percent]);
-
-  useLayoutEffect(() => {
-    current.current = value;
-    roll.current?.update(value, motion);
-  }, [value, motion, percent]);
 
   // Match each interval to the roll it interrupts. Reduced motion always
   // crossfades at normal speed, regardless of the playback dial.
@@ -121,19 +97,23 @@ export default function Playground() {
   return (
     <main>
       <div className="stage">
-        <span
+        <SoftRoll
+          value={value}
+          format={
+            percent
+              ? { style: "unit", unit: "percent", unitDisplay: "narrow" }
+              : undefined
+          }
+          motion={motion}
           className="number"
           style={{
             fontSize,
             fontWeight,
             fontVariantNumeric: tabular ? "tabular-nums" : "proportional-nums",
           }}
-          ref={host}
           aria-live="polite"
           aria-atomic="true"
-        >
-          12%
-        </span>
+        />
       </div>
       <div className="bar">
         <input
