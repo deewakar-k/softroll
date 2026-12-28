@@ -7,3 +7,9 @@ next-env.d.ts
 .DS_Store
 *.mov
 *handoff*.md
+
+# Private workstation settings and local review fixtures
+.npmrc
+.local/
+/apps/web/playground/instrumentation-client.*
+/apps/web/playground/app/compare/

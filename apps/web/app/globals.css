@@ -1,133 +1,22 @@
-* {
-  box-sizing: border-box;
-}
 body {
+  display: grid;
+  min-height: 100dvh;
   margin: 0;
+  place-items: center;
   background: white;
   color: #171717;
-  font:
-    14px -apple-system,
-    BlinkMacSystemFont,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  accent-color: #222;
-}
-.stage {
-  display: grid;
-  place-items: safe center;
-  overflow: auto;
-  height: 100dvh;
-}
-.number {
-  line-height: 1;
-  letter-spacing: -0.045em;
-}
-.bar button,
-.bar input {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-}
-.bar button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.bar {
-  position: fixed;
-  border-radius: 16px;
-  background: white;
-  border: 1px solid #00000016;
-  box-shadow:
-    0 4px 18px #0000000a,
-    0 1px 3px #00000008;
-}
-.bar {
-  display: flex;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 5px;
-  align-items: center;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.bar input {
-  width: 40px;
   text-align: center;
-  font-variant-numeric: tabular-nums;
+  font-family: system-ui, sans-serif;
 }
-.bar .scrubber {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 5%;
-  width: 90%;
-  height: 32px;
+
+h1 {
   margin: 0;
-  cursor: ew-resize;
-}
-.bar button[aria-label] {
-  font-size: 20px;
-  width: 36px;
-}
-.burst {
-  width: 84px;
-}
-.bar i {
-  height: 18px;
-  width: 1px;
-  background: #e7e7e7;
-  margin: 0 4px;
-}
-.bar button:active {
-  background: #f1f1f1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .bar button {
-    transition: background 200ms ease;
-  }
-  .bar button:hover {
-    background: #f4f4f4;
-  }
-}
-@media (max-width: 1140px) {
-  .dialkit-root .dialkit-panel-inner:not([data-bubble]) {
-    max-height: 49dvh !important;
-    overflow-y: auto !important;
-  }
-  body:has(.dialkit-panel-inner:not([data-bubble])) .stage {
-    padding: calc(49dvh + 16px) 0 120px;
-  }
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
 }
 
-@media (max-width: 620px) {
-  .bar {
-    bottom: calc(76px + env(safe-area-inset-bottom));
-  }
-  body:has(.dialkit-panel-inner:not([data-bubble])) .stage {
-    padding-bottom: calc(170px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 440px) {
-  .bar button {
-    padding: 0 5px;
-    font-size: 13px;
-  }
-  .bar button[aria-label] {
-    width: 28px;
-  }
-  .bar i {
-    margin: 0 2px;
-  }
-  .burst {
-    width: 70px;
-  }
+p {
+  margin: 0.5rem 0 0;
+  color: #666;
 }
