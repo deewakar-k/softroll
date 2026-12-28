@@ -5,12 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { TextMorph } from "torph/react";
 
 export function InstallCommand() {
-  return (
-    <>
-      <p className="text-muted">Softroll isn’t on npm yet. This command will work after release.</p>
-      <CodeBlock command>npm i softroll</CodeBlock>
-    </>
-  );
+  return <CodeBlock command>npm i softroll</CodeBlock>;
 }
 
 export function CodeBlock({
