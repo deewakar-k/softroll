@@ -5,6 +5,7 @@ export function positionSpring(
   velocity: number,
   crossing: number,
   damping: number,
+  landing = 0,
 ) {
   const ratio = Math.max(0.1, Math.min(0.99, damping));
   const rate = Math.acos(-ratio) / crossing;
@@ -23,6 +24,6 @@ export function positionSpring(
   return (t: number) => {
     if (t <= turn) return position(t);
     const u = (t - turn) * frequency;
-    return amplitude * (1 + u) * Math.exp(-u);
+    return landing + (amplitude - landing) * (1 + u) * Math.exp(-u);
   };
 }

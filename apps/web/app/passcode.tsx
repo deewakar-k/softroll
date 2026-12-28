@@ -6,7 +6,7 @@ import { SoftRoll } from "softroll";
 
 const codes = ["4826", "7319", "2954"];
 // Start with the caret, type four digits, then hold the completed code.
-const delays = [850, 410, 340, 460, 1800];
+const delays = [780, 390, 350, 590, 1750];
 
 export function Passcode() {
   const tile = useRef<HTMLDivElement>(null);
@@ -48,14 +48,20 @@ export function Passcode() {
       {Array.from(code, (digit, index) => (
         <div
           key={index}
-          className="relative grid aspect-[5/6] place-items-center rounded-[30%] bg-neutral-200"
+          className={`relative grid aspect-[5/6] place-items-center rounded-[30%] bg-neutral-200 ${
+            index === filled - 1 ? "motion-safe:animate-keypress" : ""
+          }`}
         >
-          <span
-            className={`absolute h-[42%] w-0.5 rounded-full bg-current transition-opacity duration-100 motion-reduce:hidden ${index === filled ? "opacity-100" : "opacity-0"}`}
-          />
+          {index === filled && (
+            <span className="absolute h-[42%] w-0.5 rounded-full bg-neutral-700 motion-reduce:hidden" />
+          )}
           <SoftRoll
             value={Number(digit)}
-            className={`transition-[opacity,translate] duration-150 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 ${index < filled ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
+            className={`motion-reduce:opacity-100 motion-safe:transition-[opacity,translate,filter] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              index < filled
+                ? "opacity-100 duration-200"
+                : "opacity-0 duration-100 motion-safe:translate-y-1 motion-safe:blur-[2px]"
+            }`}
           />
         </div>
       ))}

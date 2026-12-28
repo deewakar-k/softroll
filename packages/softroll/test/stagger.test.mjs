@@ -30,7 +30,7 @@ test("a 12 Hz burst keeps the imminent digit and drops obsolete targets", (t) =>
   assert.equal(pending.length, 0);
 });
 
-test("reversing or changing playback leaves no stale roll", (t) => {
+test("reversing or shortening the stagger leaves no stale roll", (t) => {
   const { queue, shown, pending } = wheel(t);
   queue("5");
   queue("9");

@@ -66,6 +66,7 @@ export const SoftRoll = forwardRef<HTMLSpanElement, SoftRollProps>(
         host.current!,
         previous.current,
         formatter,
+        motion,
       );
       roll.current = instance;
       return () => {

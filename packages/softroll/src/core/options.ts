@@ -10,7 +10,6 @@ export const defaults = {
   focusDuration: 250,
   exitDuration: 200,
   stagger: 115,
-  playback: 1,
 };
 
 export type MotionOptions = Partial<typeof defaults> & {

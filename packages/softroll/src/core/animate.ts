@@ -16,8 +16,8 @@ type Face = {
   landing?: number;
   motion?: Animation;
   sample?: (time: number) => Pose;
-  speed?: number;
-  lastInput?: number;
+  crossing?: number;
+  exitDirection?: number;
   passing?: boolean;
 };
 type Slot = {
@@ -34,7 +34,7 @@ function cancel(slot: Slot) {
 function elapsedTime(face: Face) {
   if (!face.motion) return Infinity;
   const delay = Number(face.motion.effect!.getTiming().delay);
-  return (Number(face.motion.currentTime) - delay) * face.speed!;
+  return Number(face.motion.currentTime) - delay;
 }
 
 function centerX(box: HTMLElement) {
@@ -42,22 +42,24 @@ function centerX(box: HTMLElement) {
   return left + width / 2;
 }
 
+// A flex container also centers its absolutely positioned children. This keeps
+// outgoing glyphs on the same subpixel origin during the stagger. Combining
+// left:50% with translate:-50% rounds the two halves independently in WebKit.
+const slotStyle = "display:flex;justify-content:center;flex:none;position:relative";
+
 const rest = { y: 0, size: 1, opacity: 1, blur: 0 };
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
-function interrupt(face: Face, speed: number) {
+function interrupt(face: Face) {
   const { motion, sample } = face;
   if (!motion || !sample)
     return { start: { ...rest, y: face.landing ?? 0 }, velocity: 0 };
   // WAAPI time follows playback, pauses and inspector scrubbing.
   const t = Math.max(0, elapsedTime(face));
   const start = sample(t);
-  const velocity =
-    t > 0
-      ? ((start.y - sample(Math.max(0, t - 1)).y) * face.speed!) / speed
-      : 0;
+  const velocity = t > 0 ? start.y - sample(Math.max(0, t - 1)).y : 0;
   motion.cancel();
   return { start, velocity };
 }
@@ -67,7 +69,6 @@ function play(
   sample: (t: number) => Pose,
   duration: number,
   delay: number,
-  speed: number,
   reduced: boolean,
   finish: () => void,
 ) {
@@ -82,15 +83,13 @@ function play(
     };
   });
   const motion = face.el.animate(frames, {
-    duration: duration / speed,
-    delay: delay / speed,
+    duration,
+    delay,
     fill: "both",
     easing: "linear",
   });
-  face.lastInput = 0;
   face.motion = motion;
   face.sample = sample;
-  face.speed = speed;
   motion.onfinish = () => {
     if (face.motion !== motion) return;
     finish();
@@ -104,12 +103,14 @@ export function createSoftRoll(
   host: HTMLElement,
   initial: SoftRollValue,
   formatter = new Intl.NumberFormat(),
+  initialMotion?: MotionOptions,
 ) {
   const accessible = span(
     "position:absolute;clip-path:inset(50%);white-space:nowrap",
   );
+  // Give static punctuation a stable backing when adjacent filters come and go.
   const row = span(
-    "display:inline-flex;position:relative;white-space:pre;user-select:none",
+    "display:inline-flex;position:relative;white-space:pre;user-select:none;will-change:transform",
   );
   row.setAttribute("aria-hidden", "true");
   host.replaceChildren(accessible, row);
@@ -160,10 +161,9 @@ export function createSoftRoll(
       }
     }
     wasReduced = reduced;
-    const speed = reduced ? 1 : Math.max(0.01, o.playback);
     const crossing = Math.max(1, o.crossing);
     const now = performance.now();
-    const scrubbing = (now - lastChange) * speed < crossing * 0.28;
+    const scrubbing = now - lastChange < crossing * 0.28;
     lastChange = animate ? now : -Infinity;
     const focus = Math.max(1, o.focusDuration);
     const settle = Math.max(focus, (crossing * 500) / 170);
@@ -216,6 +216,15 @@ export function createSoftRoll(
     places = count;
     const remaining = new Map(slots);
     let delay = 0;
+
+    // A sweep can visit the same numeral again before its last exit finishes
+    // (49 → 50 → 59). Only a direction reversal should bring that face back.
+    function returningFace(slot: Slot, text?: string) {
+      return slot.leaving.find(
+        (face) => face.exitDirection !== sign && face.el.textContent === text,
+      );
+    }
+
     function replace(slot: Slot, key: number | string, next?: string) {
       const { current } = slot;
       // When a drag continues across a carry, start the disappearing column's
@@ -250,7 +259,7 @@ export function createSoftRoll(
         typeof key === "number" &&
         current?.motion &&
         next !== undefined &&
-        !slot.leaving.some((f) => f.el.textContent === next)
+        !returningFace(slot, next)
       ) {
         const elapsed = elapsedTime(current);
         if (elapsed < 0) wait = -elapsed;
@@ -267,7 +276,7 @@ export function createSoftRoll(
           slot.leaving.length > 0 ||
           slot.pending.length > 0)
       ) {
-        scheduleRoll(slot.pending, next, wait / speed, (passing) => {
+        scheduleRoll(slot.pending, next, wait, (passing) => {
           measure();
           roll(slot, key, next, 0, passing);
           reflow(new Set([key]));
@@ -287,6 +296,7 @@ export function createSoftRoll(
       const { box, current, leaving } = slot;
       const elapsed = current ? elapsedTime(current) : Infinity;
       const rapid = !reduced && (elapsed < focus || leaving.length > 0);
+      const returning = returningFace(slot, next);
       // Several pointer events can arrive before the new glyph becomes legible.
       // Keep its spring running instead of restarting at zero opacity every frame.
       if (
@@ -295,21 +305,24 @@ export function createSoftRoll(
         next &&
         !wait &&
         elapsed >= 0 &&
-        elapsed - (current.lastInput ?? 0) < crossing * 0.28 &&
-        elapsed < crossing * 0.55 &&
-        !leaving.some((f) => f.el.textContent === next)
+        elapsed < (current.crossing ?? crossing) * 0.6 &&
+        !returning
       ) {
-        current.lastInput = elapsed;
         current.el.textContent = next;
         return;
       }
       const exitTime = rapid ? exit * 0.8 : exit;
-      // During key repeat the stagger consumes much of the next roll.
-      // A digit with a successor already waiting needs to come into focus sooner.
+      // Match the next crossing to the interval between visible rolls. Keep
+      // enough overlap for the outgoing and incoming digits to share the center.
+      const crossTime = passing ? crossing * 0.8 : crossing;
+      const rollCrossing =
+        rapid && !wait && !returning && elapsed > 0
+          ? Math.min(crossTime, Math.max(crossing * 0.55, elapsed * 0.8))
+          : crossTime;
       const focusTime = passing
         ? focus * 0.7
         : rapid
-          ? Math.min(focus, crossing * 1.25)
+          ? Math.min(focus, crossing * 1.25, rollCrossing + crossing * 0.45)
           : focus;
       function retire() {
         if (!slot.current && !leaving.length) {
@@ -319,15 +332,14 @@ export function createSoftRoll(
           }
         }
       }
-      // A reversal can bring the outgoing face straight back into focus.
-      const returning = leaving.find((f) => f.el.textContent === next);
       if (returning) leaving.splice(leaving.indexOf(returning), 1);
       if (current) {
         const moving = elapsed < settle * 0.9;
-        const { start, velocity } = interrupt(current, speed);
+        const { start, velocity } = interrupt(current);
         const slope = moving ? velocity * exitTime : -sign * o.exitTravel;
-        current.el.style.cssText =
-          "position:absolute;top:0;left:50%;translate:-50% 0";
+        current.exitDirection = sign;
+        current.el.style.position = "absolute";
+        current.el.style.top = "0";
         if (!start.opacity) current.el.remove();
         else {
           leaving.push(current);
@@ -355,7 +367,6 @@ export function createSoftRoll(
             },
             reduced ? 110 : exitTime,
             wait,
-            speed,
             reduced,
             remove,
           );
@@ -375,9 +386,22 @@ export function createSoftRoll(
       face.el.style.cssText = "display:block";
       box.append(face.el);
       slot.current = face;
+      // Reserve the same resting position for initial, offscreen and rolled digits.
+      // WAAPI overrides the inline transform until the spring reaches this endpoint.
+      const landing = typeof key === "number" ? o.landing : 0;
+      face.landing = landing;
+      face.passing = passing;
+      face.crossing = rollCrossing;
+      if (landing) face.el.style.transform = `translateY(${landing}cap)`;
+      // The first outgoing digit needs the same rasterization as subsequent rolls,
+      // including while it waits for its stagger to start.
+      if (!reduced && typeof key === "number") {
+        face.el.style.willChange = "transform";
+        face.el.style.filter = "blur(0px)";
+      }
       if (!animate) return;
       const { start, velocity } = returning
-        ? interrupt(face, speed)
+        ? interrupt(face)
         : {
             start: {
               y: sign * o.travel,
@@ -387,17 +411,15 @@ export function createSoftRoll(
             },
             velocity: 0,
           };
-      // The rolling face settles slightly below the stationary type in the HUD.
-      // Hold that endpoint after WAAPI releases the element, including on reversal.
-      const landing = !reduced && typeof key === "number" ? o.landing : 0;
-      face.landing = landing;
-      face.passing = passing;
-      if (landing) face.el.style.transform = `translateY(${landing}cap)`;
+      // On a downward roll the lower landing opposes the return. Let the
+      // spring target it directly so the two motions cannot stall each other.
+      const target = start.y < 0 && landing > 0 ? landing : 0;
       const spring = positionSpring(
         start.y,
         velocity,
-        passing ? crossing * 0.8 : crossing,
+        rollCrossing,
         o.dampingRatio,
+        target,
       );
       play(
         face,
@@ -409,7 +431,7 @@ export function createSoftRoll(
           const tail = smooth(clamp((settle - t) / (settle * 0.35)));
           const drop = smooth(clamp((t / settle - 0.48) / 0.36));
           return {
-            y: spring(t) * tail + landing * drop,
+            y: target + (spring(t) - target) * tail + (landing - target) * drop,
             size: mix(start.size, 1, grow),
             opacity: mix(
               start.opacity,
@@ -421,7 +443,6 @@ export function createSoftRoll(
         },
         reduced ? 110 : settle,
         wait,
-        speed,
         reduced,
         () => {},
       );
@@ -429,7 +450,9 @@ export function createSoftRoll(
     for (const { key } of parts) remaining.delete(key);
     for (const [key, slot] of remaining) {
       if (!alignLeft) replace(slot, key);
-      slot.box.style.cssText = "position:absolute;top:0;left:0";
+      slot.box.style.position = "absolute";
+      slot.box.style.top = "0";
+      slot.box.style.left = "0";
     }
     // Flex items do not participate in the Unicode bidi algorithm. Use the
     // browser's layout of the accessible string for visual order in RTL text.
@@ -447,6 +470,12 @@ export function createSoftRoll(
           );
         })
       : null;
+    // Leave the live nodes attached on ordinary same-format updates.
+    // Retiring columns precede the active ones until their exit finishes.
+    const first = row.children.length - parts.length;
+    const reorder =
+      first < 0 ||
+      parts.some(({ key }, i) => slots.get(key)?.box !== row.children[first + i]);
     const changed = new Set<number>();
     for (const [index, { key, text }] of parts.entries()) {
       if (
@@ -457,15 +486,16 @@ export function createSoftRoll(
       let slot = slots.get(key);
       if (!slot) {
         slot = {
-          box: span("position:relative;flex:none"),
+          box: span(slotStyle),
           leaving: [],
           pending: [],
         };
         slots.set(key, slot);
       }
-      slot.box.style.cssText = "position:relative;flex:none";
-      if (order) slot.box.style.order = String(order[index]);
-      row.append(slot.box);
+      if (slot.box.style.position === "absolute") slot.box.style.cssText = slotStyle;
+      if (order || slot.box.style.order)
+        slot.box.style.order = order ? String(order[index]) : "";
+      if (reorder) row.append(slot.box);
       replace(slot, key, text);
     }
     if (alignLeft) for (const [key, slot] of remaining) replace(slot, key);
@@ -514,7 +544,7 @@ export function createSoftRoll(
               },
               { transform: "translateX(0)" },
             ],
-            { duration: (crossing * 2) / speed },
+            { duration: crossing * 2 },
           );
         } else if (Math.abs(dx) > 0.01)
           box.animate(
@@ -523,7 +553,7 @@ export function createSoftRoll(
               { transform: "translateX(0)" },
             ],
             {
-              duration: spacingTime / speed,
+              duration: spacingTime,
               easing: "cubic-bezier(.4,0,.6,1)",
             },
           );
@@ -531,7 +561,7 @@ export function createSoftRoll(
     }
   }
 
-  update(initial);
+  update(initial, initialMotion);
   return {
     update,
     destroy() {

@@ -61,6 +61,49 @@ for (const engine of [chromium, webkit, firefox]) {
       };
     });
 
+    await t.test("the chart fraction stays still until its stagger begins", async () => {
+      await page.evaluate(() => {
+        host.style.cssText =
+          "position:absolute;left:20.24px;top:20.3px;font:23.45px/1 monospace";
+        mount(-0.014, "en-US", { style: "percent", minimumFractionDigits: 1 });
+      });
+      assert.equal(await page.evaluate(() => getComputedStyle(row).fontVariantNumeric), "normal");
+      await page.evaluate(() => {
+        host.style.fontVariantNumeric = "tabular-nums";
+        roll.update(-0.018);
+        for (const animation of row.getAnimations({ subtree: true })) animation.finish();
+      });
+      await page.waitForFunction(() => !row.getAnimations({ subtree: true }).length);
+      const bounds = await page.evaluate(() => {
+        const { x, y, width, height } = row.children[3].firstChild.getBoundingClientRect();
+        return { x: Math.ceil(x), y: Math.floor(y), width: Math.floor(width) - 1, height: Math.ceil(height) };
+      });
+      const before = await page.screenshot({ clip: bounds });
+      const drift = await page.evaluate(() => {
+        const digit = row.children[3].firstChild;
+        const origin = digit.getBoundingClientRect();
+        const observer = new MutationObserver(() => {});
+        observer.observe(row, { childList: true });
+        roll.update(-0.021);
+        const mutations = observer.takeRecords().length;
+        observer.disconnect();
+        const animations = row.getAnimations({ subtree: true });
+        const offsets = [0, 16, 57, 114].map((ms) => {
+          for (const animation of animations) {
+            animation.pause();
+            animation.currentTime = ms;
+          }
+          const { x, y } = digit.getBoundingClientRect();
+          return Math.hypot(x - origin.x, y - origin.y);
+        });
+        return { mutations, offsets, digit: digit.textContent };
+      });
+      assert.deepEqual(drift, { mutations: 0, offsets: [0, 0, 0, 0], digit: "8" });
+      const after = await page.screenshot({ clip: bounds });
+      assert.ok(before.equals(after), "the waiting 8 changed pixels");
+      await page.evaluate(() => { host.style.cssText = "font-size:24px"; });
+    });
+
     await t.test("99 ↔ 100 keeps the ones and tens columns", async () => {
       const result = await page.evaluate(() => {
         mount(99);
@@ -73,6 +116,119 @@ for (const engine of [chromium, webkit, firefox]) {
         return { first, up, down };
       });
       assert.deepEqual(result, { first: 0, up: true, down: true });
+    });
+
+    await t.test("digits share a baseline before and after landing", async () => {
+      await page.evaluate(() => {
+        host.style.fontSize = "80px";
+        mount(95);
+        window.topOf = (slot) => slot.lastChild.getBoundingClientRect().top;
+        window.initialTop = topOf(row.firstChild);
+      });
+      for (const next of [96, 95]) {
+        const end = await page.evaluate((next) => {
+          roll.update(next);
+          const animations = host.getAnimations({ subtree: true });
+          for (const animation of animations) animation.finish();
+          return topOf(row.lastChild);
+        }, next);
+        await page.waitForFunction(() => !host.getAnimations({ subtree: true }).length);
+        const offsets = await page.evaluate(() => [
+          initialTop,
+          topOf(row.firstChild),
+          topOf(row.lastChild),
+        ]);
+        for (const top of offsets) assert.ok(Math.abs(end - top) < 0.01);
+      }
+      await page.evaluate(() => { host.style.fontSize = "24px"; });
+    });
+
+    await t.test("settled digits keep the same pixels when WAAPI releases them", async () => {
+      await page.evaluate(() => {
+        host.style.cssText =
+          "position:absolute;left:20.4px;top:20.3px;font:24px/1.2 monospace";
+        mount(10);
+        roll.update(35, { stagger: 0 });
+        for (const animation of host.getAnimations({ subtree: true })) {
+          animation.pause();
+          animation.currentTime = 499.99;
+        }
+      });
+      const capture = () => page.screenshot({
+        clip: { x: 10, y: 10, width: 80, height: 60 },
+      });
+      const before = await capture();
+      await page.evaluate(() => {
+        for (const animation of host.getAnimations({ subtree: true })) animation.finish();
+      });
+      await page.waitForFunction(() => !host.getAnimations({ subtree: true }).length);
+      const after = await capture();
+      await page.evaluate(() => host.removeAttribute("style"));
+      assert.ok(before.equals(after), "releasing the animation changed the rendered digits");
+    });
+
+    await t.test("a repeated numeral only returns on a real reversal", async () => {
+      const result = await page.evaluate(() => {
+        const options = { stagger: 0 };
+        function sweep(from, through, to) {
+          mount(from);
+          const original = row.lastChild.lastChild;
+          roll.update(through, options);
+          for (const animation of row.getAnimations({ subtree: true })) {
+            animation.pause();
+            animation.currentTime = 125;
+          }
+          roll.update(to, options);
+          const digit = row.lastChild.lastChild;
+          const [motion] = digit.getAnimations();
+          motion.pause();
+          motion.currentTime = 0;
+          return [original === digit, Math.sign(new DOMMatrix(getComputedStyle(digit).transform).m42)];
+        }
+        return [sweep(49, 50, 59), sweep(59, 50, 49), sweep(49, 50, 49)];
+      });
+      assert.deepEqual(result, [[false, 1], [false, -1], [true, -1]]);
+    });
+
+    await t.test("rapid rolls keep the visible digits centered in both directions", async () => {
+      const peak = await page.evaluate(() => {
+        host.style.cssText = "font:64px/1 monospace";
+        const probe = document.createElement("span");
+        probe.style.cssText = "display:inline-block;height:1cap";
+        host.append(probe);
+        const cap = probe.getBoundingClientRect().height;
+        let worst = 0;
+        for (const interval of [16, 50, 66, 83, 100, 133]) {
+          for (const up of [true, false]) {
+            mount(up ? 0 : 9);
+            for (let i = 1; i <= 9; i++) {
+              roll.update(up ? i : 9 - i);
+              const active = row.getAnimations({ subtree: true }).map((a) => {
+                a.pause();
+                return [a, Number(a.currentTime)];
+              });
+              for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+                for (const [a, start] of active)
+                  a.currentTime = start + interval * fraction;
+                // Estimate the center of the visible ink using opacity and area.
+                let mass = 0;
+                let moment = 0;
+                for (const digit of row.firstChild.children) {
+                  const style = getComputedStyle(digit);
+                  const matrix = new DOMMatrix(style.transform);
+                  const weight = Number(style.opacity) * matrix.a ** 2;
+                  moment += weight * matrix.m42;
+                  mass += weight;
+                }
+                worst = Math.max(worst, Math.abs(moment / mass / cap - 0.04));
+              }
+            }
+          }
+        }
+        host.style.cssText = "font-size:24px";
+        return worst;
+      });
+      assert.ok(peak < 0.18, `visible center drifted by ${peak} cap`);
     });
 
     await t.test("fast percentage sweeps keep spacing in motion", async () => {

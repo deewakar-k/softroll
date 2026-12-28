@@ -49,20 +49,21 @@ export function AuthorLink() {
     >
       dazai
       <motion.span
-        className="pointer-events-none absolute bottom-full left-full mb-1.5 ml-1.5 size-10"
-        style={reduced ? undefined : { x, y }}
+        className="pointer-events-none absolute bottom-full left-full mb-1.5 ml-1.5 size-10 motion-reduce:transform-none!"
+        style={{ x, y }}
       >
         <motion.img
           src="/dazai.png"
+          loading="lazy"
           alt=""
           width={40}
           height={40}
-          className="origin-bottom-left rounded-full"
+          className="origin-bottom-left rounded-full motion-reduce:transform-none!"
           initial={false}
           animate={{
             opacity: visible ? 1 : 0,
-            scale: visible || reduced ? 1 : 0.88,
-            y: visible || reduced ? 0 : 6,
+            scale: visible ? 1 : 0.88,
+            y: visible ? 0 : 6,
           }}
           transition={{
             type: "spring",

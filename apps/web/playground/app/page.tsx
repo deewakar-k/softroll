@@ -15,7 +15,7 @@ const stepMs = 1000 / 12;
 
 export default function Playground() {
   const [value, setValue] = useState(12);
-  const { percent, fontSize, fontWeight, tabular, ...motion } = useDialKit(
+  const { percent, fontSize, fontWeight, tabular, playback, ...motion } = useDialKit(
     "Softroll",
     {
       fontSize: [60, 8, 512, 1],
@@ -44,7 +44,7 @@ export default function Playground() {
   const stepDuration = useEffectEvent((index: number) => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = index === 1 || index === levels.length - 1;
-    return (hold ? 500 : stepMs) / (reduced ? 1 : motion.playback);
+    return (hold ? 500 : stepMs) / (reduced ? 1 : playback);
   });
 
   useEffect(() => {
@@ -104,7 +104,13 @@ export default function Playground() {
               ? { style: "unit", unit: "percent", unitDisplay: "narrow" }
               : undefined
           }
-          motion={motion}
+          motion={{
+            ...motion,
+            crossing: motion.crossing / playback,
+            focusDuration: motion.focusDuration / playback,
+            exitDuration: motion.exitDuration / playback,
+            stagger: motion.stagger / playback,
+          }}
           className="number"
           style={{
             fontSize,

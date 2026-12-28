@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <title>Softroll</title>
+  <defs>
+    <path id="bloom" d="M26 20C29 3 48-3 59 10Q61 13 65 12C81 7 94 20 89 36Q88 40 91 43C104 54 98 72 82 75Q78 76 76 80C70 96 52 99 41 87Q39 84 34 85C17 89 7 76 11 61Q12 57 9 54C-4 42 3 25 20 23Q25 23 26 20Z"/>
+  </defs>
+  <use href="#bloom" y="4" fill="#568BD8"/>
+  <use href="#bloom" fill="#8BB9F4"/>
+  <path d="M34 18Q38 9 47 11" stroke="#D1E7FF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M55 45C52 36 40 40 41 50C42 62 60 63 65 51C72 34 52 22 38 31C20 42 28 70 49 71C68 73 82 55 76 39" stroke="#FFF9E6" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M72 16C73.5 23 75 24.5 82 26C75 27.5 73.5 29 72 36C70.5 29 69 27.5 62 26C69 24.5 70.5 23 72 16Z" fill="#FFF9E6"/>
+</svg>

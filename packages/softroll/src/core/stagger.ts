@@ -22,7 +22,7 @@ export function scheduleRoll(
   if (pending.length && pending[0].text === text) return;
 
   const due = performance.now() + delay;
-  // A playback change can put the newest target ahead of the old one.
+  // A shorter stagger can put the newest target ahead of the old one.
   if (pending[0]?.due >= due) cancelPending(pending);
   const timer = setTimeout(() => {
     pending.shift();

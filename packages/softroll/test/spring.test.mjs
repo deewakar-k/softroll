@@ -34,3 +34,15 @@ test("a reversal inherits displacement and velocity in both directions", () => {
     assert.ok(Math.abs(position(500)) < 0.015);
   }
 });
+
+test("the downward return eases directly into the lower landing", () => {
+  const { travel, crossing, dampingRatio, landing } = defaults;
+  const down = positionSpring(-travel, 0, crossing, dampingRatio, landing);
+  const original = spring(-travel);
+  for (let t = 0; t <= 250; t++) assert.equal(down(t), original(t));
+  for (let t = 252; t <= 500; t++) {
+    assert.ok(down(t) <= down(t - 1));
+    assert.ok(down(t) > landing);
+  }
+  assert.ok(down(500) - landing < 0.005);
+});
