@@ -1,1 +1,2 @@
-export { defaults } from "./core/options";
+export { defaults, type MotionOptions } from "./core/options";
+export { createSoftRoll } from "./core/animate";

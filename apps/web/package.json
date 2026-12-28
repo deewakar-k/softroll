@@ -7,6 +7,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "dialkit": "^3.0.2",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -17,5 +18,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2"
+  },
+  "optionalDependencies": {
+    "@aiforui/lapse": "0.19.0"
   }
 }

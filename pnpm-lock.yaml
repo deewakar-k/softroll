@@ -191,6 +191,9 @@ importers:
 
   apps/web:
     dependencies:
+      dialkit:
+        specifier: ^3.0.2
+        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: ^16.5.3
         version: 16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -216,6 +219,10 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+    optionalDependencies:
+      '@aiforui/lapse':
+        specifier: 0.19.0
+        version: 0.19.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   packages/softroll:
     devDependencies:
@@ -227,6 +234,17 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@aiforui/lapse@0.19.0':
+    resolution: {integrity: sha512-+QRQVPe/l5XQGcO3R52z3SLklmHoouFzG8uUwmvOLJwTzcV13dU62qoBZwdizOPSF5KgWIL3V5pJftZiT05ZNg==}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
@@ -905,6 +923,33 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  dialkit@3.0.2:
+    resolution: {integrity: sha512-ysJ7obMTaaMGT8e4k07JOtWlNt4qO7S0F6vwrjhkU7juaMeecljGZJWRMuaACnwag4yoE68dMuQyJGoFb1L3Bg==}
+    hasBin: true
+    peerDependencies:
+      lit: '>=3.0.0'
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
+      solid-js: '>=1.6.0'
+      svelte: '>=5.8.0'
+      vite: ^5.4.12 || >=6.0.9
+      vue: '>=3.3.0'
+    peerDependenciesMeta:
+      lit:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      solid-js:
+        optional: true
+      svelte:
+        optional: true
+      vite:
+        optional: true
+      vue:
+        optional: true
+
   empathic@2.1.0:
     resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
     engines: {node: '>=14'}
@@ -1160,6 +1205,12 @@ packages:
         optional: true
 
 snapshots:
+
+  '@aiforui/lapse@0.19.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optional: true
 
   '@changesets/apply-release-plan@8.2.0':
     dependencies:
@@ -1648,6 +1699,11 @@ snapshots:
 
   detect-libc@2.1.2:
     optional: true
+
+  dialkit@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   empathic@2.1.0: {}
 
