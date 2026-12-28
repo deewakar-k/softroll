@@ -23,9 +23,7 @@ export const metadata = {
     process.env.SITE_URL ||
       (deployment ? `https://${deployment}` : "http://localhost:3001"),
   ),
-  title: {
-    default: "Softroll",
-  },
+  title: "Softroll",
   description: "Animate numbers with interruptible springs in React.",
 };
 

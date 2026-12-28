@@ -5,7 +5,6 @@ import { Contents } from "./contents";
 import { MotionExample } from "./motion-example";
 
 export const metadata = {
-  title: "Docs",
   description: "Use Softroll in React or vanilla JavaScript, format numbers and control how digits roll.",
 };
 
