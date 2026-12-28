@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -8,22 +7,13 @@ export const metadata = {
     template: "%s · Softroll",
   },
   description:
-    "Animate numbers with interruptible springs in React or vanilla JavaScript.",
+    "Animate numbers with interruptible springs in React.",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <header className="site-header">
-          <Link className="brand" href="/">
-            Softroll
-          </Link>
-          <nav aria-label="Main">
-            <Link href="/docs">Docs</Link>
-            <a href="https://github.com/deewakar-k/softroll">GitHub</a>
-          </nav>
-        </header>
+      <body className="mx-auto max-w-[47.5rem] bg-white px-5 leading-[1.6] text-neutral-900 accent-neutral-900">
         {children}
       </body>
     </html>

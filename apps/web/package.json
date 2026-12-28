@@ -8,17 +8,21 @@
     "start": "next start"
   },
   "dependencies": {
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "softroll": "workspace:*"
+    "softroll": "workspace:*",
+    "torph": "^0.2.0"
   },
   "devDependencies": {
     "@number-flow/react": "0.6.2",
+    "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "dialkit": "^3.0.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }
 }
