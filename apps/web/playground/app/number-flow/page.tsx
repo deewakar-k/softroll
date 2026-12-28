@@ -1,7 +1,7 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { SoftRoll } from "@dazai/softroll";
+import { SoftRoll } from "softroll";
 import { useState } from "react";
 
 export default function NumberFlowReview() {

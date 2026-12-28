@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { SoftRoll } from "@dazai/softroll";
+import { SoftRoll } from "softroll";
 
 test("the published React entry keeps its Next.js client boundary", () => {
-  const entry = new URL(import.meta.resolve("@dazai/softroll"));
+  const entry = new URL(import.meta.resolve("softroll"));
   assert.match(readFileSync(entry, "utf8"), /^["']use client["'];/);
 });
 

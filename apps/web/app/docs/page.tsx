@@ -1,4 +1,4 @@
-import { defaults } from "@dazai/softroll/core";
+import { defaults } from "softroll/core";
 import { Snippet } from "./snippet";
 
 export const metadata = { title: "Documentation" };
@@ -39,14 +39,14 @@ export default function Docs() {
         <Snippet>{`git clone https://github.com/deewakar-k/softroll.git
 cd softroll
 pnpm install
-pnpm --filter @dazai/softroll build
+pnpm --filter softroll build
 cd packages/softroll
 pnpm pack`}</Snippet>
         <p>
           From your app, install the archive using its path on your machine.
         </p>
         <Snippet>
-          {"pnpm add /path/to/softroll/packages/softroll/dazai-softroll-0.0.0.tgz"}
+          {"pnpm add /path/to/softroll/packages/softroll/softroll-0.0.0.tgz"}
         </Snippet>
       </section>
       <section id="react">
@@ -55,7 +55,7 @@ pnpm pack`}</Snippet>
           Pass a new <code>value</code> to start a roll. Keep the same component
           mounted so a second update can pick up the current motion.
         </p>
-        <Snippet>{`import { SoftRoll } from "@dazai/softroll";
+        <Snippet>{`import { SoftRoll } from "softroll";
 
 export function Volume({ level }: { level: number }) {
   return (
@@ -86,7 +86,7 @@ export function Volume({ level }: { level: number }) {
           Give <code>createSoftRoll</code> an empty element, an initial number
           and an optional formatter. The first value appears immediately.
         </p>
-        <Snippet>{`import { createSoftRoll } from "@dazai/softroll/core";
+        <Snippet>{`import { createSoftRoll } from "softroll/core";
 
 const host = document.querySelector("#total");
 const money = new Intl.NumberFormat("en-US", {

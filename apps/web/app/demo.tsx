@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SoftRoll } from "@dazai/softroll";
+import { SoftRoll } from "softroll";
 
 export default function Demo() {
   const [value, setValue] = useState(72);

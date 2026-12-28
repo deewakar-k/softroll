@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import { SoftRoll } from "@dazai/softroll";
+import { SoftRoll } from "softroll";
 
 import { DialRoot, useDialKit } from "dialkit";
 import "dialkit/styles.css";

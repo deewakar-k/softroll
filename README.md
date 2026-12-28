@@ -15,7 +15,7 @@ Open http://localhost:3000. Run `pnpm build` to build the library and site.
 ## React
 
 ```tsx
-import { SoftRoll } from "@dazai/softroll";
+import { SoftRoll } from "softroll";
 
 export function Volume({ level }: { level: number }) {
   return (
@@ -36,14 +36,14 @@ Both APIs accept numbers, bigints, and plain decimal strings. For values beyond
 JavaScript’s safe integer range, pass a string like `"9007199254740993.02"`
 or a bigint. Leave grouping separators and currency symbols to the formatter.
 
-The vanilla entry point `@dazai/softroll/core` works without React.
+The vanilla entry point `softroll/core` works without React.
 
 ## Tests
 
 ```sh
-pnpm --filter @dazai/softroll test
-pnpm --filter @dazai/softroll exec playwright install --only-shell chromium webkit firefox
-pnpm --filter @dazai/softroll test:browser
+pnpm --filter softroll test
+pnpm --filter softroll exec playwright install --only-shell chromium webkit firefox
+pnpm --filter softroll test:browser
 ```
 
 ## License

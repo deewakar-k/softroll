@@ -191,7 +191,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@dazai/softroll':
+      'softroll':
         specifier: workspace:*
         version: link:../../packages/softroll
       next:
