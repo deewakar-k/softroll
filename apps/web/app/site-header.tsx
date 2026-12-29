@@ -18,13 +18,12 @@ export function SiteHeader() {
           <img src="/softroll.svg" width={24} height={24} alt="" />
           Softroll
         </Link>
-        <Link
-          href="/docs"
-          aria-current={path === "/docs" ? "page" : undefined}
-          className="flex h-11 items-center px-2 text-muted no-underline transition-colors hover:text-ink focus-visible:text-ink active:text-ink aria-[current=page]:text-ink"
-        >
+        <NavLink href="/playground" current={path === "/playground"}>
+          Playground
+        </NavLink>
+        <NavLink href="/docs" current={path === "/docs"}>
           Docs
-        </Link>
+        </NavLink>
         <a
           href="https://github.com/deewakar-k/softroll"
           aria-label="Softroll on GitHub"
@@ -34,5 +33,25 @@ export function SiteHeader() {
         </a>
       </nav>
     </header>
+  );
+}
+
+function NavLink({
+  href,
+  current,
+  children,
+}: {
+  href: string;
+  current: boolean;
+  children: string;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className="flex h-11 items-center px-2 text-muted no-underline transition-colors hover:text-ink focus-visible:text-ink active:text-ink aria-[current=page]:text-ink"
+    >
+      {children}
+    </Link>
   );
 }

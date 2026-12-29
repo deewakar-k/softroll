@@ -1,5 +1,8 @@
 @import "tailwindcss" source("./");
 
+/* The site is light only, so shadcn's dark styles must not follow the system. */
+@custom-variant dark (&:is(.dark *));
+
 @font-face {
   font-family: Allo;
   src: url("/fonts/webfonts/AlloVariable.woff2") format("woff2");
@@ -42,6 +45,20 @@
   --color-loss: #df9296;
   --color-gain-text: #11784c;
   --color-loss-text: #bd3b49;
+
+  /* Tokens used by the shadcn components in app/ui. */
+  --color-background: #fff;
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--color-neutral-100);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent: var(--color-neutral-100);
+  --color-accent-foreground: var(--color-ink);
+  --color-muted-foreground: #767676;
+  --color-destructive: #bd3b49;
+  --color-input: var(--color-neutral-200);
+  --color-ring: var(--color-neutral-400);
 }
 
 @layer base {
@@ -65,5 +82,68 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-4 outline-ink;
+  }
+}
+
+/* Handwritten playground notes: the words are written, then the arrow is drawn.
+   With data-shown the words are already there and only the arrow is drawn.
+   Leaving is a quick fade, and everything rewinds once it's invisible. */
+@layer components {
+  .note {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .note-text {
+    clip-path: inset(-20% 105% -20% -5%);
+    transition: clip-path 0s 120ms;
+  }
+
+  .note path {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.05;
+    transition: stroke-dashoffset 0s 120ms;
+  }
+
+  .noted[data-shown] > .note {
+    opacity: 1;
+    transition: none;
+
+    .note-text {
+      clip-path: inset(-20% -5%);
+      transition: none;
+    }
+  }
+
+  .noted:not([data-shown]):is(:hover, :has(:focus-visible)) > .note {
+    opacity: 1;
+    transition-delay: 120ms;
+
+    .note-text {
+      clip-path: inset(-20% -5%);
+      transition: clip-path 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 120ms;
+    }
+  }
+
+  .noted:is(:hover, :has(:focus-visible), [data-shown="arrow"]) > .note {
+    path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 260ms;
+    }
+
+    path:last-child {
+      transition-duration: 120ms;
+      transition-delay: 480ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note .note-text {
+      clip-path: none;
+    }
+
+    .note path {
+      stroke-dashoffset: 0;
+    }
   }
 }
