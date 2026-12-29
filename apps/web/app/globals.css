@@ -147,3 +147,133 @@
     }
   }
 }
+
+/* The docs section menu. Its curve and timings are measured from a recording. */
+@property --edge-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer components {
+  .section-menu {
+    transition-property: width, height;
+  }
+
+  .section-menu-pill {
+    transition-property: width;
+  }
+
+  .section-menu,
+  .section-menu-pill,
+  .section-menu-edges {
+    transition-duration: 525ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .section-menu-glass {
+    border-radius: inherit;
+    background: rgb(255 255 255 / 0.45);
+    backdrop-filter: blur(5px) saturate(1.4);
+    /* Light caught along the top left rim, and its fainter exit at the bottom right. */
+    box-shadow:
+      inset 1px 1px 1px -0.5px #fff,
+      inset -1px -1px 1px -0.5px rgb(255 255 255 / 0.8),
+      inset 0 0 6px rgb(255 255 255 / 0.55),
+      inset 0 -5px 8px -5px rgb(0 0 0 / 0.1);
+  }
+
+  .section-menu-glass[data-lens] {
+    background: rgb(255 255 255 / 0.7);
+  }
+
+  /* Lifts the label off whatever text is passing behind the glass. */
+  .section-menu-pill {
+    text-shadow:
+      0 0 4px rgb(255 255 255 / 0.9),
+      0 0 8px rgb(255 255 255 / 0.9);
+  }
+
+  /* Solid before the links need reading, and clear again once they're gone. */
+  .section-menu-solid {
+    opacity: 0;
+    transition: opacity 260ms ease 180ms;
+  }
+
+  .section-menu[data-open="true"] > .section-menu-solid {
+    opacity: 1;
+    transition: opacity 110ms ease-out;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .section-menu > .section-menu-solid {
+      opacity: 1;
+    }
+  }
+
+  /* Links dissolve at the moving edges instead of being cut off. */
+  /* This fade can't share an element with the size: Safari would animate neither. */
+  .section-menu-edges {
+    --edge-fade: 14px;
+    transition-property: --edge-fade;
+    mask:
+      linear-gradient(to right, #0000, #000 var(--edge-fade) calc(100% - var(--edge-fade)), #0000),
+      linear-gradient(#0000, #000 var(--edge-fade));
+    mask-composite: intersect;
+  }
+
+  .section-menu[data-open="true"] > .section-menu-edges {
+    --edge-fade: 0px;
+  }
+
+  .letter-in {
+    animation: letter-in 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay) backwards;
+  }
+
+  .letter-out {
+    animation: letter-out 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-menu,
+    .section-menu-pill,
+    .section-menu-edges {
+      transition: none;
+    }
+
+    .letter-in,
+    .letter-out {
+      animation-name: letter-fade;
+      animation-delay: 0s;
+    }
+
+    .letter-out {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes letter-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes letter-out {
+  to {
+    transform: translateY(-5px);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes letter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

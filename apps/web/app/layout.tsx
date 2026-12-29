@@ -39,7 +39,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="mx-auto max-w-[47.5rem] bg-white px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] leading-[1.6] text-neutral-900 accent-neutral-900">
-        <div className="@container mx-auto flex max-w-[34.375rem] flex-col gap-6 pt-8 pb-6 font-allo text-sm/5 font-[460] tracking-[-0.00563rem] text-ink antialiased min-[60rem]:pt-20">
+        <div className="@container mx-auto flex max-w-[34.375rem] flex-col gap-6 pt-8 pb-6 font-allo text-sm/5 font-[460] tracking-[-0.00563rem] text-ink antialiased has-[[data-section-menu]]:max-[60rem]:pb-20 min-[60rem]:pt-20">
           <SiteHeader />
           {children}
           <footer
