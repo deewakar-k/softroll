@@ -156,6 +156,19 @@
 }
 
 @layer components {
+  /* Slides in from below the screen, and back out faster than it came. */
+  .section-menu-dock {
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+
+  .section-menu-dock[data-away="true"] {
+    transform: translateY(calc(100% + 1.25rem));
+    opacity: 0;
+    transition-duration: 300ms, 180ms;
+  }
+
   .section-menu {
     transition-property: width, height;
   }
@@ -235,6 +248,14 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .section-menu-dock[data-away="true"] {
+      transform: none;
+    }
+
+    .section-menu-dock {
+      transition-property: opacity;
+    }
+
     .section-menu,
     .section-menu-pill,
     .section-menu-edges {

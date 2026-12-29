@@ -21,6 +21,7 @@ export function SectionMenu({
   goTo: (id: string, keyboard: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [away, setAway] = useState(false);
   const [highlight, setHighlight] = useState({ index: 0, visible: false, slide: false });
   const [labelRef, label] = useMeasure({ offsetSize: true });
   const [listRef, list] = useMeasure({ offsetSize: true });
@@ -34,6 +35,16 @@ export function SectionMenu({
   const text = sections.find(([id]) => id === active)![1];
   const pillWidth = Math.ceil(label.width) + pillPadding;
   const ready = label.width > 0;
+
+  // Leaves while the acknowledgements are on screen, so it never covers them.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setAway(entry.isIntersecting);
+      if (entry.isIntersecting) setOpen(false);
+    });
+    observer.observe(document.getElementById("acknowledgements")!);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,9 +76,10 @@ export function SectionMenu({
   return (
     <nav
       ref={root}
-      data-section-menu
+      data-away={away}
+      inert={away}
       aria-label="On this page"
-      className="pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex justify-center text-[13px] min-[60rem]:hidden"
+      className="section-menu-dock pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex justify-center text-[13px] min-[60rem]:hidden"
     >
       <div
         data-open={open}
