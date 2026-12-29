@@ -67,9 +67,10 @@ export function VolumeSlider() {
     };
   }, [autoplay]);
 
-  function changeVolume(next: number) {
-    if (next > 0) lastVolume.current = next;
-    setVolume({ level: next, position: next });
+  function changeVolume(position: number) {
+    const level = Math.round(position);
+    if (level > 0) lastVolume.current = level;
+    setVolume({ level, position });
   }
 
   return (
