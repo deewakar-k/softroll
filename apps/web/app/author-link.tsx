@@ -30,6 +30,8 @@ export function AuthorLink() {
   return (
     <a
       href="https://x.com/deewakar01"
+      target="_blank"
+      rel="noopener"
       className="relative inline-block underline"
       onPointerEnter={(event) => {
         if (event.pointerType === "touch") return;
